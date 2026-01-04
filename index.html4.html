@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrossWord Hub - Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #f8fafc; --text: #1e293b; --card: #ffffff; --primary: #3b82f6; --danger: #ef4444; --success: #10b981; --warning: #f59e0b; --neutral: #94a3b8; }
+        .dark { --bg: #0f172a; --text: #f8fafc; --card: #1e293b; --primary: #60a5fa; }
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; transition: 0.2s; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+
+        header { background: var(--primary); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .menu-btn { font-size: 1.8rem; cursor: pointer; }
+        
+        .side-menu { position: fixed; right: -300px; top: 0; width: 280px; height: 100%; background: var(--card); z-index: 200; padding: 20px; box-shadow: -5px 0 15px rgba(0,0,0,0.2); overflow-y: auto; }
+        .side-menu.open { right: 0; }
+        .menu-item { padding: 15px; border-bottom: 1px solid rgba(0,0,0,0.1); cursor: pointer; text-decoration: none; color: var(--text); display: block; font-weight: 500; }
+
+        .view { display: none; padding: 20px; text-align: center; max-width: 600px; margin: 0 auto; }
+        .active { display: block; }
+        .card { background: var(--card); padding: 20px; border-radius: 20px; margin: 10px 0; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        .main-input { width: 100%; padding: 15px; font-size: 2rem; border-radius: 12px; border: 2px solid var(--primary); text-align: center; text-transform: uppercase; background: var(--card); color: var(--text); outline: none; }
+        .btn { padding: 12px 25px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 1rem; width: 100%; margin-bottom: 10px; }
+        .btn-blue { background: var(--primary); color: white; }
+        .btn-green { background: var(--success); color: white; }
+        .btn-tab { width: auto; margin: 5px; padding: 8px 12px; background: #e2e8f0; color: #475569; }
+        .active-tab { background: var(--primary); color: white; }
+
+        #bingo-hint { font-size: 3.5rem; font-weight: 700; letter-spacing: 6px; color: var(--primary); margin: 15px 0; }
+        #feedback { height: 40px; font-size: 1.5rem; font-weight: bold; margin-bottom: 10px; }
+        
+        .list-container { text-align: left; margin-top: 15px; background: var(--card); padding: 15px; border-radius: 15px; max-height: 400px; overflow-y: auto; }
+        .list-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .tag-neutral { background: var(--neutral); color: white; padding: 5px 12px; border-radius: 8px; font-weight: bold; margin: 4px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2 style="margin:0">CrossWord</h2>
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    </header>
+
+    <div id="side-menu" class="side-menu">
+        <h3 onclick="toggleMenu()" style="cursor:pointer; color:var(--danger)">✖ ปิดเมนู</h3>
+        <div class="menu-item" onclick="toggleDarkMode()">🌙 โหมดมืด / สว่าง</div>
+        <div class="menu-item" onclick="openDict('2'); toggleMenu();">📖 พจนานุกรมทั้งหมด</div>
+        <a href="https://woogles.io" target="_blank" class="menu-item">🎮 ไปที่ Woogles.io</a>
+        <a href="https://play.google.com/store/apps/details?id=com.lulo.scrabble.classicwords" target="_blank" class="menu-item">📱 ดาวน์โหลด Classic Words</a>
+        <a href="https://youtube.com/playlist?list=PLEGHWixEgXHgqWK2vLd2r81Mc2EovqDUZ" target="_blank" class="menu-item">📺 วิดีโอสอน 1</a>
+        <a href="https://youtube.com/playlist?list=PLEGHWixEgXHgVPWUNeTOEtuJvaZydxk5h" target="_blank" class="menu-item">📺 วิดีโอสอน 2</a>
+        <a href="https://youtube.com/playlist?list=PLEGHWixEgXHiKxcKchI2asgEvm0W7U_e7" target="_blank" class="menu-item">📺 วิดีโอสอน 3</a>
+    </div>
+
+    <div id="lobby" class="view active">
+        <h1> เล่น Scrabble ด้านล่างเลย 😃😃</h1>
+        <div class="card" onclick="startBasicGame('2')">📖 2-LETTERS (No Skip)</div>
+        <div class="card" onclick="startBasicGame('3')">📚 3-LETTERS (No Skip)</div>
+        <div class="card" onclick="showBingoSetup()">🎲 BINGO MINI GAME</div>
+        <button class="btn btn-blue" style="margin-top:20px; background:var(--success)" onclick="openDict('bingo-easy')">📖 เปิดพจนานุกรม</button>
+    </div>
+
+    <div id="dict-view" class="view">
+        <button class="btn btn-blue" onclick="goHome()">⬅ กลับหน้าหลัก</button>
+        <div style="margin-bottom:15px;">
+            <button class="btn btn-tab" id="tab-2" onclick="openDict('2')">2 ตัว</button>
+            <button class="btn btn-tab" id="tab-3" onclick="openDict('3')">3 ตัว</button>
+            <button class="btn btn-tab" id="tab-be" onclick="openDict('bingo-easy')">บิงโก (ง่าย)</button>
+            <button class="btn btn-tab" id="tab-bh" onclick="openDict('bingo-hard')">บิงโก (ยาก)</button>
+        </div>
+        <div id="dict-list" class="list-container"></div>
+    </div>
+
+    <div id="bingo-setup" class="view">
+        <div class="card" style="cursor:default">
+            <h3>ตั้งค่าบิงโก</h3>
+            <p>ระดับความยาก:</p>
+            <select id="diff-lvl" class="main-input" style="font-size: 1.1rem; height: 50px;">
+                <option value="easy">ง่าย (มีคำแปล)</option>
+                <option value="hard">ยาก (มีคำแปล)</option>
+            </select>
+            <p>เวลา (นาที):</p>
+            <input type="number" id="bingo-min" value="5" max="120" class="main-input" style="font-size: 1.1rem; height: 50px;">
+            <br><br>
+            <button class="btn btn-blue" onclick="initBingo()">เริ่มเล่น</button>
+        </div>
+    </div>
+
+    <div id="game-view" class="view">
+        <h2 id="timer">00:00</h2>
+        <div id="meaning" style="color:#64748b; margin-bottom:5px;"></div>
+        <div id="bingo-hint"></div>
+        <div id="feedback"></div>
+        
+        <input type="text" id="user-input" class="main-input" placeholder="ENGLISH ONLY" autocomplete="off">
+        
+        <div id="skip-area" style="margin: 20px 0; display:none;">
+            <button class="btn btn-blue" style="background:var(--warning)" onclick="handleSkip()">⏭ ข้ามและดูเฉลย</button>
+        </div>
+        <div id="stack-display" style="margin-top:20px;"></div>
+        <button class="btn btn-red" style="margin-top:30px" onclick="finishGame()">🏁 จบเกม</button>
+    </div>
+
+    <div id="summary-view" class="view">
+        <div class="card" style="cursor:default">
+            <h1>ผลคะแนน</h1>
+            <h2 id="sum-score" style="font-size:3.5rem; color:var(--success);">0</h2>
+            <p>1 ศัพท์ = 1 คะแนน</p>
+            <hr>
+            <p style="color:var(--danger); font-weight:bold;">❌ คำที่ผิด/ข้าม (<span id="sum-wrong-count">0</span>):</p>
+            <div id="sum-wrong-list" class="list-container"></div>
+        </div>
+        <button class="btn btn-blue" onclick="goHome()">กลับหน้าหลัก</button>
+        <p>เวลาที่ใช้ไป: <span id="sum-time">00:00</span></p>
+    </div>
+
+    <script>
+        const DATA_2 = ["AA","AB","AD","AE","AG","AH","AI","AL","AM","AN","AR","AS","AT","AW","AX","AY","BA","BE","BI","BO","BY","CH","DA","DE","DI","DO","EA","ED","EE","EF","EH","EL","EM","EN","ER","ES","ET","EW","EX","FA","FE","FY","GI","GO","GU","HA","HE","HI","HM","HO","ID","IF","IN","IO","IS","IT","JA","JO","KA","KI","KO","KY","LA","LI","LO","MA","ME","MI","MM","MO","MU","MY","NA","NE","NO","NU","NY","OB","OD","OE","OF","OH","OI","OK","OM","ON","OP","OR","OS","OT","OW","OX","OY","PA","PE","PI","PO","QI","RE","SH","SI","SO","ST","TA","TE","TI","TO","UG","UH","UM","UN","UP","US","UT","WE","WO","XI","XU","YA","YE","YO","ZA","ZO","ZE","YU","OU","OO","UR"];
+    const DATA_3 = ["AAH","AAL","AAS","ABA","ABB","ABS","ABY","ACE","ACH","ACK","ACT","ADD","ADO","ADS","ADZ","AFF","AFT","AGA","AGE","AGO","AGS","AHA","AHI","AHS","AIA","AID","AIL","AIM","AIN","AIR","AIS","AIT","AJI","AKA","AKE","ALA","ALB","ALE","ALL","ALP","ALS","ALT","ALU","AMA","AME","AMI","AMP","AMU","ANA","AND","ANE","ANI","ANN","ANS","ANT","ANY","APE","APO","APP","APT","ARB","ARC","ARD","ARE","ARF","ARK","ARM","ARS","ART","ARY","ASH","ASK","ASP","ASS","ATE","ATT","AUA","AUE","AUF","AUK","AVA","AVE","AVO","AWA","AWE","AWL","AWN","AXE","AYE","AYS","AZO",
+    "BAA","BAD","BAE","BAG","BAH","BAL","BAM","BAN","BAO","BAP","BAR","BAS","BAT","BAW","BAY","BED","BEE","BEG","BEL","BEN","BES","BET","BEY","BEZ","BIB","BID","BIG","BIN","BIO","BIS","BIT","BIZ","BOA","BOB","BOD","BOG","BOH","BOI","BOK","BON","BOO","BOP","BOR","BOT","BOW","BOX","BOY","BRA","BRO","BRR","BRU","BUB","BUD","BUG","BUM","BUN","BUR","BUS","BUT","BUY","BYE","BYS",
+    "CAB","CAD","CAF","CAG","CAK","CAL","CAM","CAN","CAP","CAR","CAT","CAW","CAY","CAZ","CEE","CEL","CEP","CHA","CHE","CHI","CHW","CIG","CIS","CIT","CLY","COB","COD","COE","COG","COL","CON","COO","COP","COR","COS","COT","COW","COX","COY","COZ","CRU","CRY","CUB","CUD","CUE","CUM","CUP","CUR","CUT","CUZ","CWN","CYS",
+    "DAB","DAD","DAE","DAG","DAH","DAK","DAL","DAM","DAN","DAP","DAS","DAW","DAY","DBA","DEB","DEE","DEF","DEG","DEI","DEL","DEN","DEV","DEW","DEX","DEY","DIB","DID","DIE","DIG","DIN","DIP","DIS","DIT","DIV","DOB","DOC","DOD","DOE","DOG","DOH","DOL","DOM","DON","DOO","DOP","DOR","DOS","DOT","DOW","DOX","DOY","DRY","DSO","DUB","DUD","DUE","DUG","DUH","DUI","DUM","DUN","DUO","DUP","DUX","DYE","DZO",
+    "EAD","EAT","EAU","EBB","EBS","ECH","ECO","ECU","EDH","EDS","EEK","EEL","EEN","EFF","EFS","EFT","EGG","EGO","EHS","EIK","EKE","ELD","ELF","ELK","ELL","ELM","ELS","ELT","EME","EMO","EMS","EMU","END","ENE","ENG","ENS","EON","ERA","ERE","ERF","ERG","ERK","ERN","ERR","ERS","ESS","EST","ETA","ETH","EUK","EVE","EVO","EWE","EWK","EWT","EXO","EYE",
+    "FAB","FAD","FAE","FAG","FAH","FAN","FAP","FAR","FAS","FAT","FAW","FAX","FAY","FED","FEE","FEG","FEH","FEM","FEN","FER","FES","FET","FEU","FEW","FEY","FEZ","FIB","FID","FIE","FIG","FIL","FIN","FIR","FIT","FIX","FIZ","FLU","FLY","FOB","FOE","FOG","FOH","FON","FOO","FOR","FOS","FOT","FOU","FOX","FOY","FRA","FRO","FRY","FUB","FUD","FUG","FUM","FUN","FUR",
+    "GAB","GAD","GAE","GAG","GAL","GAM","GAN","GAP","GAR","GAS","GAT","GAU","GAW","GAY","GED","GEE","GEL","GEM","GEN","GEO","GER","GET","GEY","GHI","GIB","GID","GIE","GIF","GIG","GIN","GIO","GIP","GIS","GIT","GJU","GNU","GOA","GOB","GOD","GOE","GOG","GOI","GON","GOO","GOR","GOS","GOT","GOV","GOX","GOY","GUB","GUE","GUL","GUM","GUN","GUP","GUR","GUS","GUT","GUV","GUY","GYP","GYZ",
+    "HAD","HAE","HAG","HAH","HAI","HAJ","HAM","HAN","HAO","HAP","HAS","HAT","HAW","HAY","HEH","HEM","HEN","HEP","HER","HES","HET","HEW","HEX","HEY","HIC","HID","HIE","HIM","HIN","HIP","HIS","HIT","HMM","HOA","HOB","HOC","HOD","HOE","HOG","HOH","HOI","HOM","HON","HOO","HOP","HOS","HOT","HOW","HOX","HOY","HUB","HUE","HUG","HUH","HUI","HUM","HUN","HUP","HUT","HYE","HYP",
+    "ICE","ICH","ICK","ICY","IDE","IDS","IFF","IFS","IGG","ILK","ILL","IMP","INK","INN","INS","ION","IOS","IRE","IRK","ISH","ISM","ISO","ITA","ITS","IVY","IWI",
+    "JAB","JAG","JAI","JAK","JAM","JAP","JAR","JAW","JAY","JEE","JET","JEU","JEW","JIB","JIG","JIN","JIZ","JOB","JOE","JOG","JOL","JOR","JOT","JOW","JOY","JUD","JUG","JUN","JUS","JUT",
+    "KAB","KAE","KAF","KAI","KAK","KAS","KAT","KAW","KAY","KEA","KEB","KED","KEE","KEF","KEG","KEN","KEP","KET","KEX","KEY","KHI","KID","KIF","KIN","KIP","KIR","KIS","KIT","KOA","KOB","KOI","KON","KOP","KOR","KOS","KOW","KUE","KYE","KYU",
+    "LAB","LAC","LAD","LAG","LAH","LAM","LAP","LAR","LAS","LAT","LAV","LAW","LAX","LAY","LEA","LED","LEE","LEG","LEI","LEK","LEP","LES","LET","LEU","LEV","LEW","LEX","LEY","LEZ","LIB","LID","LIE","LIG","LIN","LIP","LIS","LIT","LOB","LOD","LOG","LOO","LOP","LOR","LOS","LOT","LOU","LOW","LOX","LOY","LUD","LUG","LUM","LUR","LUV","LUX","LYE","LYM",
+    "MAA","MAC","MAD","MAE","MAG","MAK","MAL","MAM","MAN","MAP","MAR","MAS","MAT","MAW","MAX","MAY","MED","MEE","MEG","MEH","MEL","MEM","MEN","MES","MET","MEU","MEW","MHO","MIB","MIC","MID","MIG","MIL","MIM","MIR","MIS","MIX","MIZ","MMM","MOA","MOB","MOC","MOD","MOE","MOG","MOI","MOL","MOM","MON","MOO","MOP","MOR","MOS","MOT","MOU","MOW","MOY","MOZ","MUD","MUG","MUM","MUN","MUS","MUT","MUX","MYC",
+    "NAB","NAE","NAG","NAH","NAM","NAN","NAP","NAS","NAT","NAV","NAW","NAY","NEB","NED","NEE","NEF","NEG","NEK","NEP","NET","NEW","NEX","NIB","NID","NIE","NIL","NIM","NIP","NIS","NIT","NIX","NOB","NOD","NOE","NOG","NOH","NOM","NON","NOO","NOR","NOS","NOT","NOW","NOX","NOY","NUB","NUG","NUN","NUR","NUS","NUT","NYE","NYS",
+    "OAF","OAK","OAR","OAT","OBA","OBE","OBI","OBO","OBS","OCA","OCH","ODA","ODD","ODE","ODS","OES","OFF","OFT","OHM","OHO","OHS","OIK","OIL","OIS","OKA","OKE","OLD","OLE","OLM","OMS","ONE","ONO","ONS","ONY","OOF","OOH","OOM","OON","OOP","OOR","OOS","OOT","OPE","OPS","OPT","ORA","ORB","ORC","ORD","ORE","ORF","ORS","ORT","OSE","OUD","OUK","OUP","OUR","OUS","OUT","OVA","OWE","OWL","OWN","OWT","OXO","OXY","OYE","OYS",
+    "PAC","PAD","PAH","PAL","PAM","PAN","PAP","PAR","PAS","PAT","PAV","PAW","PAX","PAY","PEA","PEC","PED","PEE","PEG","PEH","PEL","PEN","PEP","PER","PES","PET","PEW","PHI","PHO","PHT","PIA","PIC","PIE","PIG","PIN","PIP","PIR","PIS","PIT","PIU","PIX","PIZ","PLU","PLY","POA","POD","POH","POI","POL","POM","POO","POP","POR","POS","POT","POW","POX","POZ","PRE","PRO","PRY","PSI","PST","PUB","PUD","PUG","PUH","PUL","PUM","PUN","PUP","PUR","PUS","PUT","PUY","PYE","PYX",
+    "QAT","QIS","QUA","QUI","QUO",
+    "RAD","RAE","RAG","RAH","RAI","RAJ","RAM","RAN","RAP","RAS","RAT","RAV","RAW","RAX","RAY","REB","REC","RED","REE","REF","REG","REH","REI","REM","REN","REO","REP","RES","RET","REV","REW","REX","REZ","RHO","RHY","RIA","RIB","RIC","RID","RIF","RIG","RIM","RIN","RIP","RIT","RIZ","ROB","ROC","ROD","ROE","ROK","ROM","ROO","ROT","ROW","RUA","RUB","RUC","RUD","RUE","RUG","RUM","RUN","RUR","RUS","RUT","RYA","RYE",
+    "SAB","SAC","SAD","SAE","SAG","SAI","SAL","SAM","SAN","SAP","SAR","SAT","SAU","SAV","SAW","SAX","SAY","SEA","SEC","SED","SEE","SEG","SEI","SEL","SEN","SER","SET","SEV","SEW","SEX","SEY","SHE","SHH","SHY","SIB","SIC","SIF","SIG","SIK","SIM","SIN","SIP","SIR","SIS","SIT","SIX","SKA","SKI","SKY","SLY","SMA","SNY","SOB","SOC","SOD","SOG","SOH","SOL","SOM","SON","SOP","SOS","SOT","SOU","SOV","SOW","SOX","SOY","SOZ","SPA","SPY","SRI","STY","SUB","SUD","SUE","SUI","SUK","SUM","SUN","SUP","SUQ","SUS","SWY",
+    "TAB","TAD","TAE","TAG","TAI","TAJ","TAK","TAM","TAN","TAO","TAP","TAR","TAS","TAT","TAU","TAV","TAW","TAX","TAY","TEA","TED","TEE","TEF","TEG","TEL","TEN","TES","TET","TEW","TEX","THE","THO","THY","TIC","TID","TIE","TIG","TIL","TIN","TIP","TIS","TIT","TIX","TIZ","TOD","TOE","TOG","TOM","TON","TOO","TOP","TOR","TOT","TOW","TOY","TRY","TSK","TUB","TUG","TUI","TUM","TUN","TUP","TUT","TUX","TWA","TWO","TWP","TYE","TYG",
+    "UDO","UDS","UEY","UFO","UGH","UGL","UGS","UKE","ULE","ULU","UMM","UMP","UMU","UNS","UPO","UPS","URB","URD","URE","URN","URP","USE","UTA","UTE","UTS","UTU","UVA",
+    "VAC","VAN","VAR","VAS","VAT","VAU","VAV","VAW","VAX","VEE","VEG","VET","VEX","VIA","VID","VIE","VIG","VIM","VIN","VIS","VLY","VOE","VOG","VOL","VOR","VOW","VOX","VUG","VUM",
+    "WAB","WAD","WAE","WAG","WAI","WAN","WAP","WAR","WAS","WAT","WAW","WAX","WAY","WEB","WED","WEE","WEM","WEN","WET","WEX","WEY","WHA","WHO","WHY","WIG","WIN","WIS","WIT","WIZ","WOE","WOG","WOK","WON","WOO","WOP","WOS","WOT","WOW","WOX","WRY","WUD","WUS","WUT",
+    "XAD","XAF","XAP","XED","XEE","XIS","XIU","XOR","XOW","XOY","XUB","XUD","XUE","XUI","XUK","XUL","XUM","XUN","XUP","XUS","XUT","XYL","XYS",
+    "YAD","YAE","YAG","YAH","YAK","YAM","YAN","YAP","YAR","YAW","YAY","YEA","YEH","YEN","YEP","YER","YES","YET","YEW","YEX","YEY","YID","YIN","YIP","YOB","YOD","YOK","YOM","YON","YOU","YOW","YUG","YUK","YUM","YUP","YUS","YUT","YUX",
+    "ZAD","ZAF","ZAG","ZAH","ZAI","ZAK","ZAL","ZAM","ZAN","ZAP","ZAR","ZAS","ZAT","ZAW","ZAX","ZAY","ZEA","ZED","ZEE","ZEK","ZEL","ZEM","ZEN","ZEP","ZEX","ZEY","ZHO","ZIG","ZIN","ZIP","ZIT","ZIZ","ZOA","ZOB","ZOD","ZOE","ZOG","ZOL","ZOO","ZOP","ZOR","ZOS","ZOT","ZOU","ZOW","ZUB","ZUD","ZUG","ZUK","ZUL","ZUM","ZUN","ZUP","ZUS","ZUT","ZUX","ZUZ","ZZZ"];
+        const BINGO_WORDS = {
+           easy: [
+    {w: "ABANDON", m: "ละทิ้ง"}, {w: "ADDRESS", m: "ที่อยู่"}, {w: "AGAINST", m: "ต่อต้าน"}, {w: "AIRLINE", m: "สายการบิน"},
+    {w: "ALCOHOL", m: "แอลกอฮอล์"}, {w: "ALREADY", m: "เรียบร้อยแล้ว"}, {w: "ANATOMY", m: "กายวิภาค"}, {w: "ANCIENT", m: "โบราณ"},
+    {w: "ANIMALS", m: "สัตว์"}, {w: "ANNOUNCE", m: "ประกาศ"}, {w: "ANYBODY", m: "ใครก็ตาม"}, {w: "ARRANGE", m: "จัดเตรียม"},
+    {w: "ARTICLE", m: "บทความ"}, {w: "ATTEMPT", m: "พยายาม"}, {w: "ATTRACT", m: "ดึงดูด"}, {w: "AVERAGE", m: "เฉลี่ย"},
+    {w: "BAGGAGE", m: "กระเป๋าเดินทาง"}, {w: "BARRIER", m: "สิ่งกีดขวาง"}, {w: "BECAUSE", m: "เพราะว่า"}, {w: "BENEATH", m: "ภายใต้"},
+    {w: "BENEFIT", m: "ประโยชน์"}, {w: "BETWEEN", m: "ระหว่าง"}, {w: "BILLION", m: "หนึ่งพันล้าน"}, {w: "BLANKET", m: "ผ้าห่ม"},
+    {w: "BRAVERY", m: "ความกล้าหาญ"}, {w: "BREATHE", m: "หายใจ"}, {w: "BRIGHTS", m: "แสงสว่าง"}, {w: "BUILDER", m: "ช่างก่อสร้าง"},
+    // หมวดวิชาการและวิชาพื้นฐาน (Academic)
+    {w: "ALGEBRA", m: "พีชคณิต"}, {w: "BIOLOGY", m: "ชีววิทยา"}, {w: "CAPSULE", m: "แคปซูล"}, {w: "CHEMIST", m: "นักเคมี"},
+    {w: "COLLEGE", m: "วิทยาลัย"}, {w: "COMPASS", m: "เข็มทิศ"}, {w: "CONCEPT", m: "แนวคิด"}, {w: "CULTURE", m: "วัฒนธรรม"},
+    {w: "DENSITY", m: "ความหนาแน่น"}, {w: "DIAGRAM", m: "แผนภูมิ"}, {w: "DIPLOMA", m: "อนุปริญญา"}, {w: "ECOLOGY", m: "นิเวศวิทยา"},
+    {w: "EDITION", m: "ฉบับพิมพ์"}, {w: "FORMULA", m: "สูตร"}, {w: "GEOLOGY", m: "ธรณีวิทยา"}, {w: "GRAMMAR", m: "ไวยากรณ์"},
+    {w: "HISTORY", m: "ประวัติศาสตร์"}, {w: "ISOTOPE", m: "ไอโซโทป"}, {w: "LECTURE", m: "การบรรยาย"}, {w: "LIBRARY", m: "ห้องสมุด"},
+    {w: "MEASURE", m: "การวัด"}, {w: "MAMMALS", m: "สัตว์เลี้ยงลูกด้วยนม"}, {w: "NETWORK", m: "เครือข่าย"}, {w: "NUCLEUS", m: "นิวเคลียส"},
+    {w: "ORGANIC", m: "อินทรีย์"}, {w: "PHYSICS", m: "ฟิสิกส์"}, {w: "POLYMRE", m: "โพลีเมอร์"}, {w: "PROJECT", m: "โครงการ"},
+    {w: "PYRAMID", m: "พีระมิด"}, {w: "SCIENCE", m: "วิทยาศาสตร์"}, {w: "SURGERY", m: "ศัลยกรรม"}, {w: "THERAPY", m: "การบำบัด"},
+     {w: "RECOVER", m: "ฟื้นฟู"}, {w: "REFLECT", m: "สะท้อน"}, {w: "REGULAR", m: "ปกติ"}, {w: "RELEASE", m: "ปล่อย"},
+    {w: "RELEVNT", m: "ที่เกี่ยวข้อง"}, {w: "RESERVE", m: "จอง/สำรอง"}, {w: "RESPECT", m: "เคารพ"}, {w: "ROUTINE", m: "กิจวัตร"},
+    {w: "SCHEDUL", m: "ตารางเวลา"}, {w: "SECTION", m: "ส่วน/แผนก"}, {w: "SILENCE", m: "ความเงียบ"}, {w: "SOCIETY", m: "สังคม"},
+    {w: "STRETCH", m: "ยืดหยุ่น"}, {w: "SUCCESS", m: "ความสำเร็จ"}, {w: "SUPPORT", m: "สนับสนุน"}, {w: "SURFACE", m: "พื้นผิว"},
+    {w: "SURVIVE", m: "รอดชีวิต"}, {w: "SUSPECT", m: "สงสัย"}, {w: "SYMBOLS", m: "สัญลักษณ์"}, {w: "SYMPTOM", m: "อาการ"},
+    // หมวดระดับสูง (Master Picks)
+    {w: "AGAINST", m: "ต่อต้าน"}, {w: "ALCOHOL", m: "แอลกอฮอล์"}, {w: "AMATEUR", m: "มือสมัครเล่น"}, {w: "ANXIOUS", m: "วิตกกังวล"},
+    {w: "APPLAUS", m: "เสียงปรบมือ"}, {w: "ARCHERY", m: "การยิงธนู"}, {w: "ASTOUND", m: "ทำให้ตกตะลึง"}, {w: "ATTEMPT", m: "พยายาม"},
+    {w: "AUCTION", m: "การประมูล"}, {w: "AUDIBLE", m: "ซึ่งสามารถได้ยิน"}, {w: "AWKWARD", m: "งุ่มง่าม/เคอะเขิน"}, {w: "BAGGAGE", m: "กระเป๋าเดินทาง"},
+    {w: "BANQUET", m: "งานเลี้ยง"}, {w: "BARGAIN", m: "การต่อรองราคา"}, {w: "BARRIER", m: "สิ่งกีดขวาง"}, {w: "BECAUSE", m: "เพราะว่า"},
+    {w: "BELIEVE", m: "เชื่อ"}, {w: "BENEATH", m: "ภายใต้"}, {w: "BENEFIT", m: "ประโยชน์"}, {w: "BEYONDED", m: "ที่เหนือกว่า"},
+    {w: "BLANKET", m: "ผ้าห่ม"}, {w: "BLOSSOM", m: "บานสะพรั่ง"}, {w: "BOULDER", m: "โขลงหิน"}, {w: "BRAVERY", m: "ความกล้าหาญ"},
+    {w: "BREATHE", m: "หายใจ"}, {w: "BRIGHTS", m: "ความสว่าง"}, {w: "BRISTLE", m: "ขนแข็ง"}, {w: "BROUGHT", m: "ถูกนำมา"},
+    {w: "BUBBLED", m: "ซึ่งมีฟอง"}, {w: "BUILDER", m: "ช่างก่อสร้าง"}, {w: "BURNING", m: "การเผาไหม้"}, {w: "CABINET", m: "คณะรัฐมนตรี/ตู้"},
+    {w: "CALCIFY", m: "ทำให้เป็นหินปูน"}, {w: "CALMIST", m: "ผู้มีความสงบ"}, {w: "CAMERAS", m: "กล้อง"}, {w: "CAMPAIG", m: "การรณรงค์"},
+    {w: "CAPABLE", m: "ที่สามารถ"}, {w: "CAREFUL", m: "ระมัดระวัง"}, {w: "CAUTION", m: "ความระมัดระวัง"}, {w: "CERTAIN", m: "แน่ใจ"},
+    {w: "CHANNEL", m: "ช่องทาง"}, {w: "CHARITY", m: "การกุศล"}, {w: "CHIMNEY", m: "ปล่องไฟ"}, {w: "CHRONIC", m: "เรื้อรัง"},
+    {w: "CIRCUIT", m: "วงจร"}, {w: "CLARITY", m: "ความชัดเจน"}, {w: "CLASSIC", m: "คลาสสิก"}, {w: "CLIMATE", m: "ภูมิอากาศ"},
+    {w: "COLLECT", m: "สะสม"}, {w: "COMFORT", m: "ความสบาย"}, {w: "COMMAND", m: "คำสั่ง"}, {w: "COMMENT", m: "ความคิดเห็น"},
+    {w: "COMPACT", m: "กะทัดรัด"}, {w: "COMPARE", m: "เปรียบเทียบ"}, {w: "CONCERN", m: "ความกังวล"}, {w: "CONFIRM", m: "ยืนยัน"},
+    {w: "CONNECT", m: "เชื่อมต่อ"}, {w: "CONSENT", m: "ความยินยอม"}, {w: "CONTAIN", m: "บรรจุ"}, {w: "CONTENT", m: "เนื้อหา"},
+    {w: "CONTROL", m: "ควบคุม"}, {w: "CONVERT", m: "แปลง"}, {w: "CORRECT", m: "ถูกต้อง"}, {w: "COUNCIL", m: "สภา"},
+    {w: "COUNTER", m: "เคาน์เตอร์"}, {w: "COURAGE", m: "ความกล้าหาญ"}, {w: "CRUCIAL", m: "สำคัญยิ่ง"}, {w: "CRYSTAL", m: "คริสตัล"},
+    {w: "CURIOUS", m: "อยากรู้อยากเห็น"}, {w: "CURRENT", m: "ปัจจุบัน"}, {w: "CUSTODY", m: "การดูแลรักษา"}, {w: "CUSTOMS", m: "ศุลกากร"},
+    {w: "DEBATED", m: "ถกเถียง"}, {w: "DECIDED", m: "ตัดสินใจแล้ว"}, {w: "DECLARE", m: "ประกาศ"}, {w: "DECLINE", m: "ปฏิเสธ/ลดลง"},
+    {w: "DEFAULT", m: "ค่าเริ่มต้น"}, {w: "DEFENCE", m: "การป้องกัน"}, {w: "DELIVER", m: "ส่งมอบ"}, {w: "DESERVE", m: "สมควรได้รับ"},
+    {w: "DESKTOP", m: "เดสก์ท็อป"}, {w: "DESTROY", m: "ทำลาย"}, {w: "DEVELOP", m: "พัฒนา"}, {w: "DIAMOND", m: "เพชร"},
+    {w: "DIGITAL", m: "ดิจิทัล"}, {w: "DISABLE", m: "ปิดการใช้งาน"}, {w: "DISPLAY", m: "การแสดงผล"}, {w: "DISMISS", m: "ไล่ออก"},
+    {w: "DISTANT", m: "ห่างไกล"}, {w: "DISTORT", m: "บิดเบือน"}, {w: "DOUBTED", m: "สงสัย"}, {w: "DRASTIC", m: "รุนแรง/เด็ดขาด"},
+    {w: "DYNAMIC", m: "คล่องตัว"}, {w: "ECONOMY", m: "เศรษฐกิจ"}, {w: "EDITION", m: "ฉบับ"}, {w: "EFFECTS", m: "ผลกระทบ"},
+    {w: "ELEGANT", m: "สง่างาม"}, {w: "ELEMENT", m: "ธาตุ/องค์ประกอบ"}, {w: "EMBRACE", m: "โอบกอด/ยอมรับ"}, {w: "EMERGEA", m: "ฉุกเฉิน"},
+    {w: "EMOTION", m: "อารมณ์"}, {w: "EMPHASZ", m: "เน้นย้ำ"}, {w: "ENFORCE", m: "บังคับใช้"}, {w: "ENGAGED", m: "หมั้นหมาย/มีส่วนร่วม"},
+    {w: "ENORMOUS", m: "มหึมา"}, {w: "ENTRIES", m: "รายการข้อมูล"}, {w: "ENVIOUS", m: "อิจฉา"}, {w: "EPISODE", m: "ตอน/ภาค"},
+    {w: "EQUALLY", m: "อย่างเท่าเทียม"}, {w: "EVENING", m: "ตอนเย็น"}, {w: "EVIDENT", m: "ชัดเจน"}, {w: "EXACTLY", m: "อย่างแน่นอน"},
+    {w: "EXCLAIM", m: "อุทาน"}, {w: "EXHIBIT", m: "แสดงนิทรรศการ"}, {w: "EXPENSE", m: "ค่าใช้จ่าย"}, {w: "EXPLAIN", m: "อธิบาย"},
+    {w: "EXPLORE", m: "สำรวจ"}, {w: "EXPRESS", m: "แสดงออก"}, {w: "EXTREME", m: "สุดขีด"}, {w: "EYEBROW", m: "คิ้ว"}
+        ],
+            hard: [
+    // หมวด J (คะแนนสูง)
+    {w: "JAZZIER", m: "มีความเป็นแจ๊สมากขึ้น"}, {w: "JACKPOT", m: "รางวัลใหญ่"}, {w: "JACKETS", m: "เสื้อแจ็คเก็ต"}, {w: "JAILING", m: "การจำคุก"},
+    {w: "JAMMING", m: "การติดขัด/รบกวนสัญญาณ"}, {w: "JANGLED", m: "เสียงดังกังวาน (โลหะ)"}, {w: "JANITOR", m: "ภารโรง"}, {w: "JARRING", m: "การสั่นสะเทือน/ขัดหู"},
+    {w: "JASMINE", m: "ดอกมะลิ"}, {w: "JAVELIN", m: "หอกซัด"}, {w: "JAWLINE", m: "แนวขากรรไกร"}, {w: "JAYWALK", m: "ข้ามถนนผิดที่"},
+    {w: "JAZZING", m: "การเล่นดนตรีแจ๊ส"}, {w: "JEALOUS", m: "อิจฉา"}, {w: "JEERING", m: "การเยาะเย้ย"}, {w: "JELLYED", m: "ซึ่งกลายเป็นเยลลี่"},
+    {w: "JEWELER", m: "ช่างอัญมณี"}, {w: "JEWISHLY", m: "แบบชาวยิว"}, {w: "JIGGING", m: "การเต้นระบำจิ๊ก"}, {w: "JIGSAWS", m: "จิ๊กซอว์"},
+    {w: "JINGLED", m: "เสียงกระดิ่งดังกริ๊ง"}, {w: "JOCKEYS", m: "คนขี่ม้าแข่ง"}, {w: "JOINTLY", m: "อย่างร่วมมือกัน"}, {w: "JOKERED", m: "ถูกล้อเล่น"},
+    {w: "JOLTING", m: "การสั่นกระตุก"}, {w: "JOURNAL", m: "วารสาร/บันทึก"}, {w: "JOYRIDE", m: "การขับรถเที่ยวเล่น"}, {w: "JUBILEE", m: "งานฉลองครบรอบ"},
+    {w: "JUDGERS", m: "ผู้ตัดสิน"}, {w: "JUDGMENT", m: "การพิพากษา"}, {w: "JUGGLER", m: "นักเล่นกล"}, {w: "JUICIER", m: "มีน้ำฉ่ำมากกว่า"},
+    {w: "JUKEBOX", m: "ตู้เพลง"}, {w: "JUMPERS", m: "เสื้อกันหนาว/นักกระโดด"}, {w: "JUNCTION", m: "จุดเชื่อมต่อ"}, {w: "JUNKIER", m: "ขยะมากกว่า"},
+    {w: "JUSTICE", m: "ความยุติธรรม"}, {w: "JUSTIFY", m: "ให้เหตุผล"}, {w: "JUVENILE", m: "เยาวชน"}, {w: "UXTAPOSE", m: "วางเคียงข้างกัน"},
+
+    // หมวด Q (คะแนนสูงสุด)
+    {w: "QUACKED", m: "เสียงเป็ดร้อง"}, {w: "QUADRAN", m: "ส่วนของวงกลม"}, {w: "QUAFFED", m: "ดื่มอย่างรวดเร็ว"}, {w: "QUAGGY", m: "ที่เป็นหนองน้ำ"},
+    {w: "QUAKING", m: "การสั่นไหว"}, {w: "QUALIFY", m: "ทำให้มีคุณสมบัติ"}, {w: "QUALITY", m: "คุณภาพ"}, {w: "QUANTUM", m: "ควอนตัม"},
+    {w: "QUARREL", m: "การทะเลาะวิวาท"}, {w: "QUARTER", m: "หนึ่งในสี่"}, {w: "QUARTET", m: "วงดนตรีสี่คน"}, {w: "QUARTZS", m: "แร่ควอตซ์ (พหูพจน์)"},
+    {w: "QUASHED", m: "ถูกยกเลิก/ปราบปราม"}, {w: "QUAVERS", m: "การสั่นเครือ"}, {w: "QUEENLY", m: "อย่างราชินี"}, {w: "QUENCHY", m: "ที่ดับกระหายได้"},
+    {w: "QUERIED", m: "ถูกถามคำถาม"}, {w: "QUERIES", m: "ข้อซักถาม"}, {w: "QUESTED", m: "การออกตามหา"}, {w: "QUICKEN", m: "ทำให้เร็วขึ้น"},
+    {w: "QUICKLY", m: "อย่างรวดเร็ว"}, {w: "QUIETED", m: "ทำให้เงียบ"}, {w: "QUIETER", m: "เงียบกว่า"}, {w: "QUIETLY", m: "อย่างเงียบเชียบ"},
+    {w: "QUILTER", m: "ช่างทำผ้าห่ม"}, {w: "QUINING", m: "การทำเหมือง"}, {w: "QUINTET", m: "วงดนตรีห้าคน"}, {w: "QUIPPED", m: "พูดประชดประชัน"},
+    {w: "QUIRKED", m: "พฤติกรรมแปลกๆ"}, {w: "QUIRKLY", m: "อย่างประหลาด"}, {w: "QUITTED", m: "ออกจากการทำ"}, {w: "QUIVERS", m: "การสั่นสะท้าน"},
+    {w: "QUIZZED", m: "ถูกทดสอบ"}, {w: "QUIZZES", m: "แบบทดสอบ (พหูพจน์)"}, {w: "QUORUMS", m: "องค์ประชุม"}, {w: "QUOTING", m: "การอ้างอิง"},
+
+    // หมวด X (ตัวยาก)
+    {w: "XANTHIC", m: "ซึ่งมีสีเหลือง"}, {w: "XENONIC", m: "เกี่ยวกับก๊าซซีนอน"}, {w: "XEROTIC", m: "ภาวะแห้งแล้ง"}, {w: "XYLENES", m: "สารไซลีน"},
+    {w: "XYLIDIN", m: "สารเคมีไซลิดีน"}, {w: "XYLOID", m: "คล้ายไม้"}, {w: "XYPHOID", m: "รูปดาบ (กระดูกหน้าอก)"}, {w: "XERXES", m: "กษัตริย์เซอร์ซีส"},
+    {w: "XEROXED", m: "ถูกถ่ายเอกสาร"}, {w: "XEROXES", m: "เครื่องถ่ายเอกสาร"}, {w: "XENONST", m: "สารก๊าซซีนอน"}, {w: "XENURUS", m: "สัตว์ประเภทตัวนิ่ม"},
+
+    // หมวด Z (ตัวแพง)
+    {w: "ZAGGING", m: "การเปลี่ยนทิศทางกะทันหัน"}, {w: "ZAMBIA", m: "ประเทศแซมเบีย"}, {w: "ZANIEST", m: "บ้าบอที่สุด"}, {w: "ZAPPERY", m: "การจู่โจมด้วยไฟฟ้า"},
+    {w: "ZAPPING", m: "การกำจัดกะทันหัน"}, {w: "ZEALOUS", m: "กระตือรือร้น"}, {w: "ZEBRANO", m: "ไม้ลายม้าลาย"}, {w: "ZEBRAIC", m: "คล้ายม้าลาย"},
+    {w: "ZEPHYRS", m: "ลมตะวันตกอันอ่อนโยน"}, {w: "ZEROING", m: "การตั้งค่าศูนย์"}, {w: "ZESTIER", m: "มีรสชาติมากกว่า"}, {w: "ZESTFUL", m: "ซึ่งเต็มไปด้วยความกระตือรือร้น"},
+    {w: "ZIGZAGS", m: "ซิกแซก"}, {w: "ZINCING", m: "การเคลือบสังกะสี"}, {w: "ZIPPERS", m: "ซิปรูด"}, {w: "ZIPPING", m: "การรูดซิปอย่างเร็ว"},
+    {w: "ZIRCONA", m: "เพทาย"}, {w: "ZITHERS", m: "เครื่องดนตรีประเภทพิณ"}, {w: "ZODIACAL", m: "เกี่ยวกับจักรราศี"}, {w: "ZOMBIES", m: "ซอมบี้"},
+    {w: "ZONALLY", m: "ตามเขต/ภูมิภาค"}, {w: "ZONKING", m: "การหมดสติ"}, {w: "ZOOLOGY", m: "สัตววิทยา"}, {w: "ZOOMING", m: "การซูมภาพ/เคลื่อนที่เร็ว"},
+    {w: "ZYGOSES", m: "การรวมตัวของเซลล์"}, {w: "ZYGOTES", m: "เซลล์สืบพันธุ์"}, {w: "ZYMOGEN", m: "สารต้นกำเนิดเอนไซม์"}, {w: "ZYMOTIC", m: "เกี่ยวกับโรคติดต่อ"},
+    {w: "ZIZZLED", m: "เสียงซ่าๆ"}, {w: "ZOOPERY", m: "การทดลองในสัตว์"}, {w: "ZONATED", m: "ซึ่งถูกแบ่งเขต"}, {w: "ZESTILY", m: "อย่างเอร็ดอร่อย"},
+    // หมวด V (ตัวตัดแต้ม)
+    {w: "VACUUMS", m: "สุญญากาศ"}, {w: "VAGUELY", m: "อย่างกำกวม"}, {w: "VALIANT", m: "กล้าหาญ"}, {w: "VAMPIRE", m: "ผีดูดเลือด"},
+    {w: "VANILLA", m: "วานิลลา"}, {w: "VANQUISH", m: "ปราบปราม"}, {w: "VARIOUS", m: "หลากหลาย"}, {w: "VARYING", m: "ที่เปลี่ยนแปลง"},
+    {w: "VATICAN", m: "นครรัฐวาติกัน"}, {w: "VAULTED", m: "ซึ่งมีเพดานโค้ง"}, {w: "VECTORS", m: "เวกเตอร์"}, {w: "VEHICLE", m: "ยานพาหนะ"},
+    {w: "VELVETY", m: "นุ่มเหมือนกำมะหยี่"}, {w: "VENDING", m: "การจำหน่ายสินค้า"}, {w: "VENGEANCE", m: "การแก้แค้น"}, {w: "VERDICT", m: "คำตัดสิน"},
+    {w: "VERIFYING", m: "การตรวจสอบยืนยัน"}, {w: "VERSIONS", m: "รุ่น/เวอร์ชัน"}, {w: "VERTICAL", m: "แนวตั้ง"}, {w: "VESSELS", m: "เรือใหญ่/หลอดเลือด"},
+    {w: "VETERAN", m: "ผู้เชี่ยวชาญ/ทหารผ่านศึก"}, {w: "VIBRANT", m: "มีชีวิตชีวา"}, {w: "VICTIMS", m: "เหยื่อ"}, {w: "VICTORY", m: "ชัยชนะ"},
+    {w: "VIEWERS", m: "ผู้ชม"}, {w: "VILLAGE", m: "หมู่บ้าน"}, {w: "VIOLENT", m: "รุนแรง"}, {w: "VIRTUAL", m: "เสมือนจริง"},
+    {w: "VISITOR", m: "ผู้มาเยือน"}, {w: "VISUALLY", m: "ทางสายตา"}, {w: "VITAMIN", m: "วิตามิน"}, {w: "VOCALLY", m: "โดยใช้เสียง"},
+
+    // หมวด K (ตัวคะแนนดี)
+    {w: "KICKOFF", m: "การเริ่มต้น"}, {w: "KIDNAPS", m: "ลักพาตัว"}, {w: "KINDRED", m: "ญาติพี่น้อง"}, {w: "KINETIC", m: "เกี่ยวกับการเคลื่อนที่"},
+    {w: "KINGDOM", m: "อาณาจักร"}, {w: "KINGPIN", m: "หัวโจก/ตัวสำคัญ"}, {w: "KITCHEN", m: "ห้องครัว"}, {w: "KITTENS", m: "ลูกแมว"},
+    {w: "KNEADED", m: "นวดแป้ง"}, {w: "KNOCKED", m: "เคาะ/ชน"}, {w: "KNOTTED", m: "ซึ่งผูกปม"}, {w: "KNOWING", m: "การรับรู้"},
+    {w: "KNUCKLE", m: "ข้อนิ้ว"}, {w: "KOSHERY", m: "ซึ่งถูกหลักศาสนายิว"}, {w: "KREMLIN", m: "พระราชวังเครมลิน"}, {w: "KYLIXES", m: "ถ้วยดื่มกรีกโบราณ"},
+
+    // หมวด F & H (ตัวสร้างบิงโกยาก)
+    {w: "FACTION", m: "ก๊ก/กลุ่ม"}, {w: "FAILURE", m: "ความล้มเหลว"}, {w: "FAITHFUL", m: "ซื่อสัตย์"}, {w: "FANATIC", m: "คนบ้าคลั่ง"},
+    {w: "FANTASY", m: "จินตนาการ"}, {w: "FASHION", m: "แฟชั่น"}, {w: "FATIGUE", m: "ความเหนื่อยล้า"}, {w: "FEARFUL", m: "น่ากลัว"},
+    {w: "FEDERAL", m: "สหพันธรัฐ"}, {w: "FEEDING", m: "การให้อาหาร"}, {w: "FICTION", m: "นิยาย"}, {w: "FIGHTER", m: "นักสู้"},
+    {w: "FINALLY", m: "ในที่สุด"}, {w: "FINANCE", m: "การเงิน"}, {w: "FIREFLY", m: "หิ่งห้อย"}, {w: "FISHING", m: "การตกปลา"},
+    {w: "FLAVOR", m: "รสชาติ"}, {w: "FLEXING", m: "การเบ่งกล้าม/งอ"}, {w: "FLIGHTS", m: "เที่ยวบิน"}, {w: "FLOATING", m: "การลอย"},
+    {w: "FLOWERS", m: "ดอกไม้"}, {w: "FOCUSED", m: "ซึ่งจดจ่อ"}, {w: "FOREIGN", m: "ต่างประเทศ"}, {w: "FOREVER", m: "ตลอดไป"},
+    {w: "FORGING", m: "การปลอมแปลง/ตีเหล็ก"}, {w: "FORMULA", m: "สูตร"}, {w: "FORTUNE", m: "โชคลาภ"}, {w: "FORWARD", m: "ไปข้างหน้า"},
+    {w: "FRAGILE", m: "เปราะบาง"}, {w: "FREEDOM", m: "อิสรภาพ"}, {w: "FREEZES", m: "แช่แข็ง"}, {w: "FRIENDS", m: "เพื่อน"},
+    {w: "FRIGHTS", m: "ความตกใจกลัว"}, {w: "FRUITED", m: "ซึ่งออกผล"}, {w: "FURNACE", m: "เตาเผา"}, {w: "FURTHER", m: "ไกลออกไปอีก"},
+    {w: "HABITAT", m: "ถิ่นที่อยู่"}, {w: "HACKING", m: "การเจาะระบบ"}, {w: "HALFWAY", m: "ครึ่งทาง"}, {w: "HAMMERS", m: "ค้อน"},
+    {w: "HANDFUL", m: "เต็มกำมือ"}, {w: "HANGING", m: "การแขวน"}, {w: "HAPPILY", m: "อย่างมีความสุข"}, {w: "HARVEST", m: "การเก็บเกี่ยว"},
+    {w: "HEALTHY", m: "สุขภาพดี"}, {w: "HEARING", m: "การได้ยิน"}, {w: "HEAVILY", m: "อย่างหนัก"}, {w: "HEIGHTS", m: "ความสูง"},
+    {w: "HELPFUL", m: "ที่เป็นประโยชน์"}, {w: "HEROISM", m: "วีรกรรม"}, {w: "HEXAGON", m: "รูปหกเหลี่ยม"}, {w: "HIGHWAY", m: "ทางหลวง"},
+    {w: "HISTORY", m: "ประวัติศาสตร์"}, {w: "HOLDING", m: "การถือครอง"}, {w: "HOLIDAY", m: "วันหยุด"}, {w: "HONESTY", m: "ความซื่อสัตย์"},
+    {w: "HORIZON", m: "ขอบฟ้า"}, {w: "HOSTILE", m: "ที่เป็นศัตรู"}, {w: "HOUSING", m: "การเคหะ"}, {w: "HUMOROUS", m: "ที่ตลกขบขัน"},
+    {w: "HUNGRILY", m: "อย่างหิวโหย"}, {w: "HUNTERS", m: "พรานล่าสัตว์"}, {w: "HURRIED", m: "ซึ่งรีบเร่ง"}, {w: "HYDRANT", m: "ก๊อกน้ำดับเพลิง"},
+    {w: "HYGIENE", m: "สุขอนามัย"}, {w: "HYMNALS", m: "หนังสือเพลงสวด"}, {w: "HYPNOTIC", m: "ที่สะกดจิต"}, {w: "HYPOXIA", m: "ภาวะขาดออกซิเจน"},
+    // หมวด W (ตัวกว้าง คะแนนดี)
+    {w: "WALKING", m: "การเดิน"}, {w: "WALNUTS", m: "วอลนัท"}, {w: "WANTEDS", m: "ซึ่งเป็นที่ต้องการ"}, {w: "WARBLER", m: "นกชนิดหนึ่ง"},
+    {w: "WARDROB", m: "ตู้เสื้อผ้า"}, {w: "WARFARE", m: "การทำสงคราม"}, {w: "WARLIKE", m: "เหมือนสงคราม"}, {w: "WARMING", m: "การทำให้ร้อน"},
+    {w: "WARNING", m: "คำเตือน"}, {w: "WARRANT", m: "หมายศาล/รับประกัน"}, {w: "WARRIOR", m: "นักรบ"}, {w: "WASHING", m: "การซักล้าง"},
+    {w: "WATCHED", m: "ถูกเฝ้าดู"}, {w: "WATCHER", m: "ผู้เฝ้าดู"}, {w: "WATERED", m: "รดน้ำ"}, {w: "WAXWING", m: "นกแว็กซ์วิง"},
+    {w: "WEAKEST", m: "อ่อนแอที่สุด"}, {w: "WEAKNED", m: "ทำให้อ่อนแอลง"}, {w: "WEALTHY", m: "ร่ำรวย"}, {w: "WEAPONS", m: "อาวุธ"},
+    {w: "WEATHER", m: "สภาพอากาศ"}, {w: "WEAVERS", m: "ช่างทอผ้า"}, {w: "WEBSITE", m: "เว็บไซต์"}, {w: "WEDDING", m: "งานแต่งงาน"},
+    {w: "WEEDING", m: "การถอนหญ้า"}, {w: "WEEKEND", m: "วันหยุดสุดสัปดาห์"}, {w: "WEIGHTS", m: "น้ำหนัก"}, {w: "WELCOME", m: "ยินดีต้อนรับ"},
+    {w: "WELDING", m: "การเชื่อมเหล็ก"}, {w: "WELFARE", m: "สวัสดิการ"}, {w: "WESTERN", m: "ชาวตะวันตก"}, {w: "WETLAND", m: "พื้นที่ชุ่มน้ำ"},
+    {w: "WHEELED", m: "ซึ่งมีล้อ"}, {w: "WHETHER", m: "หรือไม่"}, {w: "WHIPPED", m: "ถูกตี/วิปครีม"}, {w: "WHISPER", m: "กระซิบ"},
+    {w: "WHISTLE", m: "นกหวีด"}, {w: "WHIZZED", m: "เคลื่อนที่เร็วมาก"}, {w: "WHOEVER", m: "ใครก็ตาม"}, {w: "WICKETS", m: "ประตูเล็ก"},
+    {w: "WIDENED", m: "ขยายกว้างขึ้น"}, {w: "WIDGETS", m: "อุปกรณ์เสริม"}, {w: "WILDERN", m: "ถิ่นทุรกันดาร"}, {w: "WILDING", m: "สัตว์ป่า"},
+    {w: "WILLING", m: "เต็มใจ"}, {w: "WINDING", m: "การขด/ม้วน"}, {w: "WINDOWS", m: "หน้าต่าง"}, {w: "WINNERS", m: "ผู้ชนะ"},
+    {w: "WINTERS", m: "ฤดูหนาว"}, {w: "WISDOMS", m: "สติปัญญา"}, {w: "WISHING", m: "ความปรารถนา"}, {w: "WITHOUT", m: "ปราศจาก"},
+    {w: "WITNESS", m: "พยาน"}, {w: "WIZARDS", m: "พ่อมด"}, {w: "WOLFING", m: "กินอย่างตะกละ"}, {w: "WORKING", m: "การทำงาน"},
+    {w: "WORKOUT", m: "การออกกำลังกาย"}, {w: "WORRIED", m: "กังวล"}, {w: "WORSHIP", m: "การบูชา"}, {w: "WRAPPED", m: "ห่อหุ้ม"},
+    {w: "WRECKED", m: "ถูกทำลาย"}, {w: "WRINGER", m: "เครื่องบิด"}, {w: "WRINKLE", m: "ริ้วรอย"}, {w: "WRITING", m: "การเขียน"},
+    {w: "WRITTEN", m: "ซึ่งถูกเขียน"}, {w: "WRONGLY", m: "อย่างผิดพลาด"},
+
+    // หมวด Y (ตัวจบเกม)
+    {w: "YACHTED", m: "ล่องเรือยอทช์"}, {w: "YARDING", m: "การรวมสัตว์ในลาน"}, {w: "YARDARM", m: "แขนที่เสากระโดง"}, {w: "YAWNING", m: "การหาว"},
+    {w: "YAWPING", m: "เสียงเห่าหอน"}, {w: "YEARNED", m: "ปรารถนาอย่างมาก"}, {w: "YELLING", m: "การตะโกน"}, {w: "YELLOWS", m: "สีเหลือง"},
+    {w: "YELPERS", m: "คน/สัตว์ที่ส่งเสียงแหลม"}, {w: "YESTERY", m: "เมื่อวานนี้"}, {w: "YIELDED", m: "ให้ผลผลิต/ยอมจำนน"}, {w: "YODELER", m: "นักร้องเพลงโยเดล"},
+    {w: "YOGHURT", m: "โยเกิร์ต"}, {w: "YOUNGER", m: "อ่อนวัยกว่า"}, {w: "YOUNGTH", m: "เยาวชน"}, {w: "YOUTHSY", m: "ดูเป็นวัยรุ่น"},
+    {w: "YOWLING", m: "การร้องโหยหวน"}, {w: "YULELOG", m: "ขอนไม้คริสต์มาส"}, {w: "YUMMIER", m: "อร่อยกว่า"}, {w: "YUPPIES", m: "คนรุ่นใหม่ที่รวย"},
+
+    // หมวด P (ตัวพยัญชนะที่เจอบ่อยใน Bingo)
+    {w: "PACKAGE", m: "หีบห่อ"}, {w: "PANELST", m: "คณะกรรมการ"}, {w: "PARABLE", m: "นิทานสอนใจ"}, {w: "PARADEG", m: "กระบวนทัศน์"},
+    {w: "PARADOX", m: "ความย้อนแย้ง"}, {w: "PARALLE", m: "ขนาน"}, {w: "PARASOL", m: "ร่มกันแดด"}, {w: "PARTNER", m: "คู่ค้า"},
+    {w: "PASSAGE", m: "ทางผ่าน"}, {w: "PASSION", m: "ความหลงใหล"}, {w: "PATIENT", m: "อดทน/ผู้ป่วย"}, {w: "PATTERN", m: "รูปแบบ"},
+    {w: "PENALTY", m: "บทลงโทษ"}, {w: "PENSION", m: "เงินบำนาญ"}, {w: "PERCEVE", m: "รับรู้"}, {w: "PERFECT", m: "สมบูรณ์แบบ"},
+    {w: "PERFORM", m: "แสดง"}, {w: "PERFUME", m: "น้ำหอม"}, {w: "PHANTOM", m: "ผี/เงา"}, {w: "PHOENIX", m: "นกฟีนิกซ์"},
+    {w: "PHYSICAL", m: "ทางกายภาพ"}, {w: "PIONEER", m: "ผู้บุกเบิก"}, {w: "PITCHER", m: "เหยือกน้ำ/คนขว้างบอล"}, {w: "PLASTIC", m: "พลาสติก"},
+    {w: "PLATNUM", m: "แพลทินัม"}, {w: "PLAYERD", m: "ผู้เล่น"}, {w: "PLEASUR", m: "ความยินดี"}, {w: "PLUMBER", m: "ช่างประปา"},
+    {w: "POCKETS", m: "กระเป๋าเสื้อ"}, {w: "POLLUTE", m: "ทำให้เป็นมลพิษ"}, {w: "POPULAR", m: "เป็นที่นิยม"}, {w: "PORTRAY", m: "วาดภาพ/แสดงบทบาท"},
+    {w: "POSTURE", m: "ท่าทาง"}, {w: "POULTRY", m: "สัตว์ปีก"}, {w: "PRACTIC", m: "ฝึกฝน"}, {w: "PRECISE", m: "แม่นยำ"},
+    {w: "PREDICT", m: "ทำนาย"}, {w: "PREMIUM", m: "พรีเมียม"}, {w: "PREPARE", m: "เตรียมตัว"}, {w: "PRESENT", m: "ปัจจุบัน/ของขวัญ"},
+    {w: "PREVENT", m: "ป้องกัน"}, {w: "PRIMARY", m: "ปฐมภูมิ"}, {w: "PRINTER", m: "เครื่องพิมพ์"}, {w: "PRIVACY", m: "ความเป็นส่วนตัว"},
+    {w: "PROBLEM", m: "ปัญหา"}, {w: "PROCESS", m: "กระบวนการ"}, {w: "PRODUCE", m: "ผลิต"}, {w: "PRODUCT", m: "ผลิตภัณฑ์"},
+    {w: "PROFESS", m: "ปฏิญาณตัว"}, {w: "PROFILE", m: "ข้อมูลส่วนตัว"}, {w: "PROGRAM", m: "โปรแกรม"}, {w: "PROMISE", m: "สัญญา"},
+    {w: "PROMOTE", m: "ส่งเสริม"}, {w: "PRONOUN", m: "สรรพนาม"}, {w: "PROPOSE", m: "เสนอ"}, {w: "PROTECT", m: "ปกป้อง"},
+    {w: "PROTEST", m: "ประท้วง"}, {w: "PROVERB", m: "สุภาษิต"}, {w: "PROVIDE", m: "จัดหาให้"}, {w: "PROXITY", m: "ความใกล้ชิด"},
+    {w: "PUBLISH", m: "เผยแพร่"}, {w: "PUMPKIN", m: "ฟักทอง"}, {w: "PURCHAS", m: "ซื้อ"}, {w: "PURPOSE", m: "วัตถุประสงค์"},
+    {w: "PURSUIT", m: "การไล่ตาม"}, {w: "PUZZLED", m: "งุนงง"}, {w: "PYJAMAS", m: "ชุดนอน"}, {w: "PYTHONIC", m: "เกี่ยวกับงูหลาม"}
+    ]
+        };
+
+
+        let state = { mode: '', timer: null, time: 0, correct: 0, used: [], wrongWords: [], target: {} };
+
+        function toggleMenu() { document.getElementById('side-menu').classList.toggle('open'); }
+        function toggleDarkMode() { document.body.classList.toggle('dark'); }
+        function goHome() { clearInterval(state.timer); showView('lobby'); }
+        function showView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // --- พจนานุกรมแยกหมวด ---
+        function openDict(type) {
+            showView('dict-view');
+            const list = document.getElementById('dict-list');
+            let html = '';
+            document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active-tab'));
+
+            if(type === '2') {
+                document.getElementById('tab-2').classList.add('active-tab');
+                DATA_2.forEach(w => html += `<div class="list-item"><b>${w}</b></div>`);
+            } else if(type === '3') {
+                document.getElementById('tab-3').classList.add('active-tab');
+                DATA_3.forEach(w => html += `<div class="list-item"><b>${w}</b></div>`);
+            } else if(type === 'bingo-easy') {
+                document.getElementById('tab-be').classList.add('active-tab');
+                BINGO_WORDS.easy.forEach(i => html += `<div class="list-item"><b>${i.w}</b> <span>${i.m}</span></div>`);
+            } else if(type === 'bingo-hard') {
+                document.getElementById('tab-bh').classList.add('active-tab');
+                BINGO_WORDS.hard.forEach(i => html += `<div class="list-item"><b>${i.w}</b> <span>${i.m}</span></div>`);
+            }
+            list.innerHTML = html;
+        }
+
+        function startBasicGame(m) {
+            state = { mode: m, timer: null, time: 0, correct: 0, used: [], wrongWords: [], target: {} };
+            showView('game-view');
+            document.getElementById('skip-area').style.display = 'none';
+            document.getElementById('bingo-hint').style.display = 'none';
+            document.getElementById('meaning').innerText = `โหมด ${m} ตัวอักษร`;
+            document.getElementById('stack-display').innerHTML = '';
+            startTimer(false);
+            document.getElementById('user-input').focus();
+        }
+
+        function showBingoSetup() { showView('bingo-setup'); }
+
+        function initBingo() {
+            state = { mode: 'bingo', timer: null, time: document.getElementById('bingo-min').value * 60, correct: 0, used: [], wrongWords: [], target: {} };
+            showView('game-view');
+            document.getElementById('skip-area').style.display = 'block';
+            document.getElementById('bingo-hint').style.display = 'block';
+            document.getElementById('stack-display').innerHTML = '';
+            nextBingo();
+            startTimer(true);
+            document.getElementById('user-input').focus();
+        }function nextBingo() {
+            const level = document.getElementById('diff-lvl').value;
+            const pool = BINGO_WORDS[level];
+            state.target = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('bingo-hint').innerText = state.target.w.split('').sort(()=>Math.random()-0.5).join('');
+            document.getElementById('meaning').innerText = "คำใบ้: " + state.target.m;
+            document.getElementById('feedback').innerText = '';
+        }
+
+        function handleSkip() {
+            document.getElementById('feedback').style.color = 'var(--danger)';
+            document.getElementById('feedback').innerText = "เฉลย: " + state.target.w;
+            state.wrongWords.push(state.target.w + " (ข้าม)");
+            setTimeout(nextBingo, 1500);
+        }
+
+        document.getElementById('user-input').oninput = function(e) {
+            let v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+            e.target.value = v;
+
+            if(state.mode === 'bingo') {
+                if(v === state.target.w) {
+                    state.correct++;
+                    document.getElementById('feedback').style.color = 'var(--success)';
+                    document.getElementById('feedback').innerText = "ถูกต้อง! ✅";
+                    e.target.value = '';
+                    setTimeout(nextBingo, 800);}
+            } else {
+                const limit = parseInt(state.mode);
+                if(v.length === limit) {
+                    let list = state.mode === '2' ? DATA_2 : DATA_3;
+                    const tag = document.createElement('span');
+                    tag.className = 'tag-neutral';
+                    tag.innerText = v;
+                    document.getElementById('stack-display').prepend(tag);
+
+                    if(list.includes(v)) {
+                        if(!state.used.includes(v)) {
+                            state.correct++;
+                            state.used.push(v);
+                        }
+                    } else { state.wrongWords.push(v); }
+                    e.target.value = '';
+                }
+            }
+        };
+
+        function startTimer(isDown) {
+            clearInterval(state.timer);
+            state.timer = setInterval(() => {
+                if(isDown) { state.time--; if(state.time <= 0) finishGame(); } 
+                else { state.time++; }
+                let min = Math.floor(Math.abs(state.time)/60), sec = Math.abs(state.time)%60;
+                document.getElementById('timer').innerText = `${min}:${sec.toString().padStart(2,'0')}`;
+            }, 1000);
+
+        }function finishGame() {
+    clearInterval(state.timer);
+    showView('summary-view');
+
+    // ถ้าเป็นโหมด bingo ให้ซ่อนแถบเวลาที่ใช้ไป
+    if (state.mode === 'bingo') {
+        document.getElementById('sum-time-area').style.display = 'none';
+    } else {
+        document.getElementById('sum-time-area').style.display = 'block';
+        document.getElementById('sum-time').innerText = document.getElementById('timer').innerText;
+    }
+
+    document.getElementById('sum-score').innerText = state.correct + " คะแนน";
+    document.getElementById('sum-wrong-count').innerText = state.wrongWords.length;
+    // ... โค้ดที่เหลือคงเดิม ...
+}
+            let html = ''; {
+            [...new Set(state.wrongWords)].forEach(w => {
+                html += `<div class="list-item" style="color:var(--danger)"><b>${w}</b></div>`;
+            });
+            document.getElementById('sum-wrong-list').innerHTML = html || '<p>ไม่มีคำผิด</p>';
+        }
+    </script>
+</body>
+</html>
